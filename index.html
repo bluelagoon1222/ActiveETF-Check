@@ -182,6 +182,28 @@ const fmtAum=v=>v==null?'–':(v>=1e12?(v/1e12).toFixed(2)+'조':Math.round(v/1e
 const shortName=n=>n.replace(/액티브/g,'').replace(/\s+/g,' ').trim();
 const fmtDate=d=>d?`${d.slice(0,4)}.${d.slice(4,6)}.${d.slice(6,8)}`:'–';
 
+// intraday overlay: data/live.json (price, NAV, day change, AUM) refreshed every 10 min during KRX hours
+let liveAt='';
+async function applyLive(){
+  let L=null;
+  try{ const r=await fetch('data/live.json?_='+Date.now()); if(r.ok) L=await r.json(); }catch(e){}
+  if(!L||!L.items||!(L.updated_at>D.generated_at)) return false;
+  const it=L.items;
+  for(const e of Object.values(D.etfs)){
+    const v=it[e.code]; if(!v) continue;
+    const [px,nav,chg,aum]=v;
+    if(px!=null) e.close=px; if(nav!=null) e.nav=nav; if(aum!=null) e.aum=aum;
+    e.premium=(e.close&&e.nav)?+((e.close/e.nav-1)*100).toFixed(2):null;
+    if(chg!=null&&e.perf){
+      e.perf['1D']=chg; e.perf['1D_nav']=null;
+      const b=e.bm_proxy&&it[e.bm_proxy]; e.perf['1D_idx']=(b&&b[2]!=null)?b[2]:null;
+    }
+  }
+  liveAt=L.updated_at.slice(5).replace('-','.');
+  return true;
+}
+setInterval(async()=>{ if(!D||document.hidden) return; const prev=liveAt; if(await applyLive() && liveAt!==prev){ $('#asof').innerHTML=$('#asof').innerHTML.replace(/가격 <b>[^<]*<\/b>/,'가격 <b>'+liveAt+'</b>'); renderAll(); } }, 5*60*1000);
+
 async function load(){
   let st=null;
   try{ st=await (await fetch('data/status.json?_='+Date.now())).json(); }catch(e){}
@@ -194,19 +216,20 @@ async function load(){
     $('#asof').textContent='';
     return;
   }
+  await applyLive();
   let b='';
   if(D.sample) b+=`<div class="banner">현재 표시되는 값은 <b>화면 확인용 샘플 데이터</b>입니다. GitHub Actions 첫 수집이 끝나면 실제 데이터로 자동 교체됩니다.</div>`;
   if(st && st.ok===false) b+=`<div class="banner err">최근 자동 수집이 실패했습니다 (${st.generated_at}). 아래 데이터는 마지막 성공 시점 기준입니다. 오류: ${st.error||''}</div>`;
   if(D.stats && D.stats.n_fetched!=null && D.stats.n_fetched<D.stats.n_active*0.5) b+=`<div class="banner err">이번 수집에서 데이터 제공 서버 응답이 불안정해 일부 항목은 직전 수집값을 유지했습니다 (신규 수집 ${D.stats.n_fetched}/${D.stats.n_active}종). 다음 정기 실행에서 자동으로 갱신됩니다.</div>`;
   $('#banner').innerHTML=b;
-  $('#asof').innerHTML=`기준일 <b>${fmtDate(D.asof)}</b> · 전일 <b>${fmtDate(D.prev)}</b> · 갱신 ${D.generated_at} · 주식형 액티브 ETF <b>${D.stats.n_active}</b>종 (구성종목 수집 ${D.stats.n_pdf_ok}종${D.stats.n_stale?` · 전일자 유지 ${D.stats.n_stale}종`:''})`;
+  $('#asof').innerHTML=`기준일 <b>${fmtDate(D.asof)}</b> · 전일 <b>${fmtDate(D.prev)}</b> · 갱신 ${D.generated_at}${liveAt?` · 가격 <b>${liveAt}</b>`:''} · 주식형 액티브 ETF <b>${D.stats.n_active}</b>종 (구성종목 수집 ${D.stats.n_pdf_ok}종${D.stats.n_stale?` · 전일자 유지 ${D.stats.n_stale}종`:''})`;
   const h=location.hash.replace('#','');
   const hg=D.groups.find(g=>g.key===h); if(hg) region=hg.region||'domestic';
   $('#regionSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.r===region));
   grp=(hg||regionGroups()[0]||D.groups[0]).key;
   const nd=D.stats.n_domestic, ng=D.stats.n_global; $('#regionNote').textContent=(nd!=null?`국내 ${nd}종`:'')+(ng!=null?` · 해외 ${ng}종`:'');
   renderTabs(); renderAll();
-  $('#foot').innerHTML=`데이터: 네이버 금융(ETF 목록·기간수익률·추적오차·섹터비중)과 WiseReport/FnGuide(CU 구성종목 전체, 일별 NAV·종가). 구성종목 비중은 당일 공시 PDF(CU) 기준. '지수 대비' 비중과 초과수익은 동일 비교지수를 추종하는 대표 패시브 ETF의 구성종목·가격을 지수 대용으로 사용한 근사치이며, 대용 ETF가 없는 테마형은 같은 그룹 평균 대비로 표시합니다. 수익률은 분배금 미반영 단순 등락률. 평일 08:50(당일 PDF)·18:40(종가) 자동 갱신.<br>본 사이트는 공시 데이터를 정리한 참고자료이며 특정 상품의 매수·매도를 권유하지 않습니다. 투자 판단과 책임은 투자자 본인에게 있습니다.`;
+  $('#foot').innerHTML=`데이터: 네이버 금융(ETF 목록·기간수익률·추적오차·섹터비중)과 WiseReport/FnGuide(CU 구성종목 전체, 일별 NAV·종가). 구성종목 비중은 당일 공시 PDF(CU) 기준. '지수 대비' 비중과 초과수익은 동일 비교지수를 추종하는 대표 패시브 ETF의 구성종목·가격을 지수 대용으로 사용한 근사치이며, 대용 ETF가 없는 테마형은 같은 그룹 평균 대비로 표시합니다. 수익률은 분배금 미반영 단순 등락률. 구성종목·수익률은 평일 08:50(당일 PDF)·18:40(종가) 자동 갱신, 가격·NAV·괴리·당일 등락은 장중 약 10분 간격 갱신(1D NAV 기준 수익률은 장중 미표시).<br>본 사이트는 공시 데이터를 정리한 참고자료이며 특정 상품의 매수·매도를 권유하지 않습니다. 투자 판단과 책임은 투자자 본인에게 있습니다.`;
 }
 
 function renderTabs(){

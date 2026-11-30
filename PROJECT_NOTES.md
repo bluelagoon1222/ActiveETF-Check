@@ -23,6 +23,8 @@
 | `index.html` | 단일 페이지 UI 전부 (HTML+CSS+JS). 외부 라이브러리 없음 |
 | `scripts/collect.py` | 데이터 수집·가공. 결과를 `data/`에 기록 |
 | `.github/workflows/update.yml` | 평일 08:50 / 18:40 / 21:10 (KST) 자동 실행 + 수동 실행 |
+| `.github/workflows/live.yml` | 장중 가격 갱신. 한 번 실행되면 내부에서 10분마다 `scripts/live.py`를 돌려 `data/live.json`을 커밋 (08:40 시작, 10:30·12:00·14:00 예비 실행, 15:45 종료) |
+| `data/live.json` | 장중 가격·NAV·당일 등락·순자산 (네이버 ETF 시세 1회 호출). 화면이 latest.json 위에 덮어씀 |
 | `data/latest.json` | 화면이 읽는 최종 데이터 |
 | `data/status.json` | 마지막 실행 요약 (성공 여부, 기준일, 수집 종수) |
 | `data/run_log.txt` | 실행 로그. 문제 진단은 여기부터 |

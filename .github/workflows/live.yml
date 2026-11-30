@@ -1,0 +1,38 @@
+name: Live prices (intraday)
+
+# Refreshes data/live.json (price / NAV / day change / AUM) every 10 minutes during KRX hours.
+# GitHub delays scheduled runs by hours on free runners, so one long run loops inside itself, and later
+# crons are backups: they queue behind a running loop (concurrency) and simply continue it until 15:45 KST.
+on:
+  schedule:
+    - cron: '40 23 * * 0-4'   # 08:40 KST Mon-Fri
+    - cron: '30 1 * * 1-5'    # 10:30 KST backup
+    - cron: '0 3 * * 1-5'     # 12:00 KST backup
+    - cron: '0 5 * * 1-5'     # 14:00 KST backup
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-prices
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - name: Refresh prices in a loop
+        env:
+          LIVE_INTERVAL_MIN: '10'
+          LIVE_BUDGET_MIN: '340'
+        run: |
+          git config user.name  "activeetf-bot"
+          git config user.email "actions@users.noreply.github.com"
+          python scripts/live.py --loop
