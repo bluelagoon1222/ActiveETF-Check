@@ -401,5 +401,27 @@ $('#filterSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{filt=b.data
 load();
 })();
 </script>
+<!-- sj-tour: 사용법 안내 (공용 /tour/tour.js) -->
+<script>
+window.SJ_TOUR={key:'activeetf',
+page:()=>{const d=document.getElementById('drawer');if(d&&d.classList.contains('open'))return 'etf';const b=document.querySelector('#regionSeg button.on');return b?b.dataset.r:'domestic'},
+pages:{
+domestic:{label:'국내 액티브 ETF',steps:[
+{sel:'#regionSeg',k:'지역',h:'국내 · 해외 주식형',p:'국내 주식형과 해외 주식형 액티브 ETF를 바꿔 봅니다.'},
+{sel:'#tabs',k:'섹터',h:'섹터 탭',p:'반도체·AI·바이오 등 같은 섹터 액티브 ETF끼리 묶었습니다. 숫자는 ETF 개수입니다. 어느 섹터를 골라도 아래 화면 구성은 같습니다.'},
+{sel:'#periodSeg',k:'기간',h:'성과 비교 기준',p:'종가 · NAV(순자산가치) 기준과 1M·3M·6M·YTD·1Y 등 기간을 고르면 아래 성과표와 차트가 바뀝니다.'},
+{sel:'#perfTbl',k:'성과',h:'성과 비교표 · 차트',p:'같은 섹터 ETF의 수익률을 비교합니다. ETF 이름을 누르면 오른쪽에 상세 창(구성종목·변경 내역)이 열립니다. 장중에는 가격이 10분마다 갱신됩니다.'},
+{sel:'#filterSeg',k:'필터',h:'구성종목 비교 매트릭스',p:'ETF마다 어떤 종목을 얼마나 담았는지 한 표로 비교합니다.',ul:['공통보유: 2개 이상 ETF가 함께 담은 종목','단독보유: 한 ETF만 담은 종목','전일 변동만: 비중이 변동 기준(%p) 이상 바뀐 종목']},
+{sel:'#events',k:'타임라인',h:'최근 편입 · 제외 타임라인',p:'날짜별로 어느 ETF가 어떤 종목을 새로 담거나 뺐는지 모았습니다.'}]},
+global:{label:'해외 액티브 ETF',steps:[
+{sel:'#tabs',k:'섹터',h:'해외 섹터 탭',p:'글로벌 반도체·배당/커버드콜·아시아 테크 등 해외 주식형 액티브 ETF 묶음입니다. 화면 구성은 국내와 같습니다.'},
+{sel:'#mtx',k:'주의',h:'해외 ETF 비중',p:'해외 ETF 일부는 공시 자료에 종목별 비중이 없어, 비중을 주식수×현재가로 추정해 채웁니다. 상세 창에 안내가 뜨는 ETF는 이 경우입니다.'}]},
+etf:{label:'ETF 상세',steps:[
+{sel:'#drawer .kv',k:'요약',h:'ETF 요약',p:'운용사·비교지수·총보수와 순자산, 종가/NAV, 보유 종목수, Top10 집중도입니다.'},
+{sel:'#drawer h4',k:'변경',h:'전일 대비 변경',p:'신규·제외·증가·감소 종목입니다. 아래로 내리면 지수 대비 초과·과소 비중(매니저의 확신), 지수 대형주 중 미보유 종목, 전체 보유 종목이 이어집니다. ×나 바깥을 누르면 닫힙니다.'}]}
+}};
+</script>
+<script src="/tour/tour.js?v=1" defer></script>
+<!-- /sj-tour -->
 </body>
 </html>
