@@ -1,9 +1,9 @@
 {
  "ok": true,
  "asof": "20261229",
- "generated_at": "2026-12-30 13:15 KST",
+ "generated_at": "2026-12-31 02:31 KST",
  "n_active": 171,
  "n_pdf_ok": 171,
- "n_fetched": 15,
- "n_stale": 156
+ "n_fetched": 171,
+ "n_stale": 0
 }
