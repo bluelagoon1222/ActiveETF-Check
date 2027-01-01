@@ -203,7 +203,7 @@ async function applyLive(){
   liveAt=L.updated_at.slice(5).replace('-','.');
   return true;
 }
-setInterval(async()=>{ if(!D||document.hidden) return; const prev=liveAt; if(await applyLive() && liveAt!==prev){ $('#asof').innerHTML=$('#asof').innerHTML.replace(/가격 <b>[^<]*<\/b>/,'가격 <b>'+liveAt+'</b>'); renderAll(); } }, 5*60*1000);
+setInterval(async()=>{ if(!D||!grp||document.hidden) return; const prev=liveAt; if(await applyLive() && liveAt!==prev){ $('#asof').innerHTML=$('#asof').innerHTML.replace(/가격 <b>[^<]*<\/b>/,'가격 <b>'+liveAt+'</b>'); renderAll(); } }, 5*60*1000);
 
 async function load(){
   let st=null;
@@ -396,7 +396,7 @@ $('#overlay').onclick=closeDrawer;
 $('#regionSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{region=b.dataset.r;$('#regionSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));const gs=regionGroups(); if(!gs.length){$('#tabs').innerHTML='<span class="meta">해당 지역 액티브 ETF 데이터가 없습니다 (다음 수집부터 표시)</span>';return;} grp=gs[0].key;location.hash=grp;renderTabs();renderAll();});
 $('#basisSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{basis=b.dataset.b;$('#basisSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderPerf();});
 $('#periodSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{period=b.dataset.p;$('#periodSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderChart();});
-let _rt; window.addEventListener('resize',()=>{clearTimeout(_rt);_rt=setTimeout(()=>{if(D) renderChart();},150);});
+let _rt; window.addEventListener('resize',()=>{clearTimeout(_rt);_rt=setTimeout(()=>{if(D&&grp) renderChart();},150);});
 $('#filterSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{filt=b.dataset.f;$('#filterSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderMatrix();});
 ['q','thr','showCash','showBm'].forEach(id=>$('#'+id).addEventListener('input',renderMatrix));
 load();
